@@ -1,0 +1,48 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	/* GPIO18(헤더 12번)을 PWM0 채널 2 기능으로 설정 */
+	fragment@0 {
+		target = <&rp1_gpio>;
+		__overlay__ {
+			buzzer_pins: buzzer_pins {
+				pins = "gpio18";
+				function = "pwm0";
+				bias-disable;
+			};
+		};
+	};
+
+	/* RP1 PWM0 컨트롤러 활성화 */
+	fragment@1 {
+		target = <&rp1_pwm0>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&buzzer_pins>;
+			status = "okay";
+		};
+	};
+
+	fragment@2 {
+		target = <&rp1>;
+		__overlay__ {
+			#address-cells = <2>;
+			#size-cells = <2>;
+
+			my-fishing@c0400d0000 {
+				compatible = "my-fishing";
+				reg = <0xc0 0x400d0000 0x0 0x100>,
+				      <0xc0 0x400e0000 0x0 0x4000>,
+				      <0xc0 0x400f0000 0x0 0x100>;
+				interrupt-parent = <&rp1_gpio>;
+				interrupts = <16 2>, <20 3>;
+				interrupt-names = "key", "echo";
+				led_status = <0>;
+				pwms = <&rp1_pwm0 2 3822256 0>;
+			};
+		};
+	};
+};
